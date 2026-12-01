@@ -1,0 +1,83 @@
+---
+title: "MCP Sunucusu"
+description: "Codex ve ChatGPT Desktop ile Verasist MCP bağlantısı ve web bağlantısının gereksinimleri"
+---
+
+<h2>Overview</h2>
+<p>Verasist exposes an <a href="https://modelcontextprotocol.io/">MCP (Model Context Protocol)</a> server that lets AI assistants like Codex, Claude Code, Claude Desktop, and Cursor access your workspace and documentation. Once connected, an assistant can list your ajanlar, fetch agent definitions, and search Verasist docs on your behalf.</p>
+<h2>Prerequisites</h2>
+<ul>
+<li>A Verasist API key. Generate one at <a href="https://app.verasist.ai/api-keys"><code>/api-keys</code></a>. See <a href="/developer/configurations/api-keys">API Keys</a>.</li>
+<li>Your Verasist MCP endpoint:</li>
+</ul>  - Hosted: <code>https://app.verasist.ai/api/v1/mcp/</code>
+<p>The endpoint is also shown in <strong>Platform Settings → MCP Server</strong> inside the Verasist UI.</p>
+</p>
+<h2>Claude Code</h2>
+<p>Register Verasist as an MCP server with the Claude Code CLI:</p>
+<pre><code class="language-bash">claude mcp add --transport http verasist https://app.verasist.ai/api/v1/mcp/ \
+  --header "X-API-Key: YOUR_API_KEY"
+</code></pre>
+<p>Replace <code>YOUR_API_KEY</code> with the key you generated. </p>
+<p>Verify the server is connected:</p>
+<pre><code class="language-bash">claude mcp list
+</code></pre>
+<h2>Codex: CLI ve IDE</h2>
+<p><code>~/.codex/config.toml</code> dosyasına (Windows: <code>%USERPROFILE%\.codex\config.toml</code>) aşağıdaki ayarı ekleyin. <code>YOUR_API_KEY</code> yerine Verasist API anahtarınızı yazın:</p>
+<pre><code class="language-toml">[mcp_servers.verasist]
+url = "https://app.verasist.ai/api/v1/mcp/"
+http_headers = { "X-API-Key" = "YOUR_API_KEY" }
+</code></pre>
+<p>Anahtarı dosyada saklamak istemiyorsanız aynı sunucu ayarında <code>http_headers</code> yerine şunu kullanın:</p>
+<pre><code class="language-toml">env_http_headers = { "X-API-Key" = "VERASIST_API_KEY" }
+</code></pre>
+<p><code>VERASIST_API_KEY</code> değişkenini Codex'i başlatan ortamda tanımlayın. macOS/Linux örneği:</p>
+<pre><code class="language-bash">export VERASIST_API_KEY="YOUR_API_KEY"
+codex
+</code></pre>
+<p>Kaydı <code>codex mcp list</code> ve <code>codex mcp get verasist</code> ile kontrol edin. Ardından “Verasist workflow'larımı listele” diyerek gerçek bir araç çağrısını deneyin. Listede görünmesi, bağlantının çalıştığını tek başına kanıtlamaz.</p>
+<h2>ChatGPT Desktop: yerel MCP bağlantısı</h2>
+<p>Yerel MCP destekleyen sürümde <strong>Settings → MCP servers → Add server</strong> yolunu açın; <strong>Streamable HTTP</strong> seçip Verasist adresini girin. Aynı Codex host'unda yukarıdaki TOML ile API anahtarı başlığını ayarlayın. Kaydedip <strong>Restart</strong> seçin; <code>/mcp</code> ile kontrol edin. <a href="https://learn.chatgpt.com/docs/extend/mcp">OpenAI MCP kurulum rehberi</a>.</p>
+<h2>ChatGPT web: özel eklenti bağlantısı</h2>
+<p>Web bağlantısı yerel masaüstü yapılandırmasından ayrıdır. Güncel yol <strong>Plugins → + → Add custom MCP server</strong>; eski arayüzde <strong>Settings → Apps → Create</strong>. Çalışma alanı izinleri geçerlidir. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI bağlantı rehberi</a>.</p>
+<blockquote class="note">Verasist MCP şu anda API anahtarıyla (<code>X-API-Key</code> veya <code>Authorization: Bearer</code>) doğrulama yapar; MCP OAuth yetkilendirme akışı sunmaz. ChatGPT'nin sunucudan çalışan özel bağlantısı bu özel API anahtarını gönderemez. Yalnızca adresi eklemek yeterli değildir; bu yol için OAuth destekleyen bir entegrasyon gerekir. “No authentication” seçimi Verasist araçlarına erişim sağlamaz. <a href="https://developers.openai.com/plugins/build/auth">OpenAI kimlik doğrulama gereksinimleri</a>.</blockquote>
+<h2>Asistan hangi işlemleri yapabilir?</h2>
+<p>MCP bağlantısı, Verasist'in kaydettiği araçları sunar; API Reference'taki tüm REST endpoint'lerini otomatik olarak açmaz. Workflow, araç katalogları, kampanya, takvim tetikleyicileri, raporlar, çağrı kayıtlarında arama, faturalama ve doküman arama işlemleri bulunur. <code>list_tools</code> platformdaki araç referanslarını listeler; listedeki her aracı doğrudan çalıştırma yeteneği sağlamaz. Kullanıcı ve organizasyon bağlamını API anahtarı belirler.</p>
+<h2>Claude Desktop</h2>
+<p>Open Claude Desktop's config file (<code>claude_desktop_config.json</code>) and add the <code>verasist</code> entry under <code>mcpServers</code>:</p>
+<pre><code class="language-json">{
+  "mcpServers": {
+    "verasist": {
+      "url": "https://app.verasist.ai/api/v1/mcp/",
+      "headers": {
+        "X-API-Key": "YOUR_API_KEY"
+      }
+    }
+  }
+}
+</code></pre>
+<p>Restart Claude Desktop after saving. The Verasist araçlar should appear in the araç picker.</p>
+<h2>Cursor and other MCP clients</h2>
+<p>İstemcinizin Streamable HTTP ayarlarında Verasist adresini ve <code>X-API-Key</code> başlığını kullanın. Yapılandırma dosyalarının biçimi istemciye göre değişir; Codex TOML ayarı Codex uyumlu host içindir.</p>
+<h2>Example komut istemleri</h2>
+<p>Once the MCP server is connected, you can drive Verasist from your coding agent in plain English. A few komut istemleri to try:</p><strong>Çalışma alanınızı keşfedin</strong>
+<ul>
+<li>"Verasist'teki ajanlarımı listele."</li>
+<li>"Bana <em>Potansiyel Müşteri Niteleyicisi</em> adlı aracının tanımını gösterin."</li>
+<li>"Verasist çalışma alanımda hangi kimlik bilgileri ve araçlar yapılandırılmış?"</li>
+<li>"En son temsilcimin kayıtlarını listele."</li>
+</ul>
+<strong>Bir temsilciyi düzenleme</strong>
+<ul>
+<li>"<em>Lead Qualifier</em> temsilcimde, arayan kişiden bütçesini isteyen karşılama mesajının ardından yeni bir temsilci düğümü ekleyin ve ardından mevcut yeterlilik düğümüne yönlendirin."</li>
+<li>"<em>Destek Botuna</em>, kullanıcı işinin bittiğini söylediğinde kibar bir veda istemiyle tetiklenen bir çağrı sonlandırma düğümü ekleyin."</li>
+<li>"<em>Lead Qualifier</em>'deki <em>intro</em> düğümünü <em>selamlama</em> olarak yeniden adlandırın ve ona referans veren tüm kenarları güncelleyin."</li>
+<li>"<em>Destek Botu</em>'ndaki tüm aracı düğümlerdeki LLM modelini <code>gpt-4o-mini</code> olarak değiştirin."</li>
+</ul>
+<strong>Platformu öğrenin</strong>
+<ul>
+<li>"SDK araçlarını workflow node’una bağlamayı öğrenmek için Verasist belgelerinde arama yapın."</li>
+<li>"Verasist hangi düğüm türlerini destekliyor ve <code>knowlkenar_base</code> düğümü hangi alanları alıyor?"</li>
+<li>"Verasist'i HTTPS ile özel bir alana nasıl dağıtırım?"</li>
+</ul>
+<blockquote class="note">Temsilci düzenlemeleri yeni bir <strong>taslak</strong> sürüm olarak kaydedilir — yayınlanan temsilciniz, siz taslağı Verasist kullanıcı arayüzünden açıkça yayınlayana kadar çağrıları sunmaya devam eder.</blockquote>
+<blockquote class="note">API anahtarı, ajanın hangi çalışma alanını göreceğini kontrol eder. Buna diğer kimlik bilgileri gibi davranın; onu kaynak kontrolüne teslim etmeyin veya paylaşılan sohbetlere yapıştırmayın.</blockquote></p>

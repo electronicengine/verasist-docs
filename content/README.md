@@ -72,3 +72,16 @@ Git and customer-publication overrides aligned. Existing Mermaid diagrams
 remain; only the IP PBX and SIP Trunk guides embed a Three.js workshop.
 
 Visible telephony terminology uses **ARI endpoint** for ARI access and **SIP gateway** for SIP transport. Preserve executable examples and official source URLs. `backend/migration/rename_ari_endpoint.py` previews scoped display-text changes; apply with `--apply --backup NEW_FILE`. It preserves document IDs, routes, HTML attributes and code blocks.
+
+MCP connection instructions use `docs/guides/integrations/mcp.mdx` (English)
+and `content/guides/integrations/tr/mcp.mdx` (Turkish). Keep their reviewed HTML
+in `customer-publication.json` aligned. Publish only these two existing pages:
+
+```bash
+python backend/migration/sync_mcp_docs.py --docs-dir /path/to/verasist/docs --output /tmp/mcp-pages.json
+python backend/migration/sync_mcp_docs.py --input /tmp/mcp-pages.json
+python backend/migration/sync_mcp_docs.py --input /tmp/mcp-pages.json --apply --backup /private/new-mcp-backup.json
+```
+
+The publisher preserves page IDs and navigation, backs up content before applying,
+and stops on concurrent content edits. A service rebuild is not needed.
