@@ -105,7 +105,7 @@ export default function ApiReferencePage() {
     const example = { ...buildExampleFromSchema(spec, requestBodySchema), ...(entry?.requestExamples?.[0]?.body || {}) };
     if (example.run_type === "text") example.request_id = crypto.randomUUID();
     return example;
-  }, [spec, requestBodySchema, entry, groupSlug]);
+  }, [spec, requestBodySchema, entry]);
 
   // Reset form state whenever the resolved operation changes.
   useEffect(() => {
@@ -275,7 +275,7 @@ export default function ApiReferencePage() {
                     <Button key={example.label_en} type="button" variant="outline" onClick={() => {
                       let current;
                       try { current = JSON.parse(bodyText || "{}"); } catch (_) { current = {}; }
-                      const next = { ...current, ...example.body };
+                      const next = example.replace ? { ...example.body } : { ...current, ...example.body };
                       for (const field of ["phone_number", "target", "channel", "telephony_configuration_id", "channel_configuration_id"]) delete next[field];
                       if (next.run_type === "text") next.request_id ||= crypto.randomUUID();
                       setBodyText(JSON.stringify(next, null, 2));

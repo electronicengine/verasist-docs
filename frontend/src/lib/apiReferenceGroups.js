@@ -27,6 +27,22 @@ export const API_REFERENCE_GROUPS = [
     ],
   },
   {
+    slug: "tools",
+    order: 1.5,
+    title_tr: "Araçlar", title_en: "Tools",
+    entries: [{
+      opSlug: "create", method: "POST", path: "/tools/",
+      title_tr: "Araç oluştur ve düğüme bağla", title_en: "Create and connect a tool",
+      description_tr: "Standart araç, SDK şeması veya Verasist platform bağlantısı oluşturur. workflow_id ve node_id sorgu parametreleri aracı mevcut seçimleri koruyarak taslak düğüme bağlar. SDK için workflow_id ve oturumda kayıtlı bir uygulama gerekir. tools_filter zorunludur ve editördeki platform işlemlerini seçer. İş akışı henüz yoksa yanıttaki node_attachment alanının hem tool_uuids hem mcp_tool_filters değerini düğüme kopyalayın; toplu platform UUID değerini tek başına bağlamayın. SDK kataloğu sürümler arasında ortaktır; düğüm bağlantısı yayınlanana kadar taslaktadır. HTTP 200 yanıtında attached=false ise oluşturulan referansı yeniden kullanın.",
+      description_en: "Create a reusable tool, SDK schema, or managed Verasist platform connection. Query parameters workflow_id and node_id attach it to a draft node while retaining existing selections. SDK tools require workflow_id and a client implementation registered in the session. tools_filter is required and selects editor platform operations. Before creating a workflow, copy both tool_uuids and mcp_tool_filters from node_attachment into the node; never attach a bare platform connection UUID. SDK catalogs are shared across versions; node attachments remain in the draft until publication. If HTTP 200 returns attached=false, reuse the created reference.",
+      requestExamples: [
+        { label_tr: "HTTP API", label_en: "HTTP API", replace: true, body: { name: "Account lookup", category: "http_api", definition: { type: "http_api", config: { method: "POST", url: "https://api.example.com/accounts/lookup" } } } },
+        { label_tr: "SDK aracı", label_en: "SDK tool", replace: true, body: { category: "sdk", definition: { name: "sdk_status", description: "Read the current device status.", parameters: { type: "object", properties: {}, additionalProperties: false } } } },
+        { label_tr: "Platform araçları", label_en: "Platform tools", replace: true, body: { category: "verasist_platform", tools_filter: ["list_workflows", "create_tool"] } },
+      ],
+    }],
+  },
+  {
     slug: "workflows",
     order: 1,
     title_tr: "İş Akışları",

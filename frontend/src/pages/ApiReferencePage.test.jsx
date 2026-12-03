@@ -89,3 +89,29 @@ test("Try it blocks unified-run writes to an API awaiting rollout", async () => 
   await act(async () => { container.querySelector("form").dispatchEvent(new Event("submit", {bubbles: true, cancelable: true})); });
   expect(axios.request).not.toHaveBeenCalled();
 });
+
+
+test("tool presets replace incompatible request variants and preserve query values", async () => {
+  mockRoute = { groupSlug: "tools", "*": "create" };
+  fetchOpenApiSpec.mockResolvedValue({ paths: { "/api/v1/tools/": { post: {
+    parameters: [
+      { name: "workflow_id", in: "query", schema: { type: "integer" } },
+      { name: "node_id", in: "query", schema: { type: "string" } },
+    ],
+    requestBody: { content: { "application/json": { schema: { type: "object", additionalProperties: true } } } },
+  } } } });
+  await act(async () => { root.render(<ApiReferencePage />); });
+  change(container.querySelector('[data-field-name="workflow_id"] input'), "7");
+  change(container.querySelector('[data-field-name="node_id"] input'), "greeting");
+  const body = container.querySelector('[data-testid="apiref-request-body"]');
+  expect(JSON.parse(body.value).category).toBe("http_api");
+  act(() => { [...container.querySelectorAll("button")].find(button => button.textContent === "SDK tool").click(); });
+  expect(JSON.parse(body.value)).toEqual({ category: "sdk", definition: {
+    name: "sdk_status", description: "Read the current device status.",
+    parameters: { type: "object", properties: {}, additionalProperties: false },
+  } });
+  act(() => { [...container.querySelectorAll("button")].find(button => button.textContent === "Platform tools").click(); });
+  expect(JSON.parse(body.value)).toEqual({ category: "verasist_platform", tools_filter: ["list_workflows", "create_tool"] });
+  expect(container.querySelector('[data-field-name="workflow_id"] input').value).toBe("7");
+  expect(container.querySelector('[data-field-name="node_id"] input').value).toBe("greeting");
+});
