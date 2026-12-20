@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useLayoutEffect, useState } from "react";
 
 const ThemeContext = createContext(null);
 
@@ -11,11 +11,15 @@ export function ThemeProvider({ children }) {
     return "dark";
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+    document
+      .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+      ?.setAttribute("content", theme === "dark" ? "black-translucent" : "default");
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#111318" : "#F7F9FF");
+      ?.setAttribute("content", theme === "dark" ? "#0E1015" : "#F5F8FF");
   }, [theme]);
 
   const setTheme = (value) => {

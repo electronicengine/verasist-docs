@@ -31,7 +31,7 @@ export default function Header({ onSearchClick, onMenuClick, menuOpen, onVeraCli
 
   return (
     <header
-      className="sticky top-0 z-40 w-full backdrop-blur-md bg-background/75 border-b border-border"
+      className="sticky top-0 z-40 w-full bg-background pt-[env(safe-area-inset-top,0px)] border-b border-border"
       data-testid="site-header"
     >
       <div className="max-w-[1400px] mx-auto flex items-center gap-3 h-16 px-4 sm:px-6">

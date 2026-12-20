@@ -1,0 +1,57 @@
+---
+title: "Personal data masking for LLMs"
+description: "Trace a voice or Text Chat request through the PII firewall and see how the response is restored."
+---
+
+In your model package, enable **Pipeline → LLM → Mask personal data**. The switch is off by default. When off, text goes directly to the model. Realtime, Live and Decision packages bypass the firewall.
+
+## Voice and Text Chat
+
+In a call, STT converts audio to text first. Text Chat sends text directly. Purple boxes show the steps added when masking is enabled.
+
+```mermaid
+flowchart TD
+  V["Caller audio"] --> S["STT · Speech to text"]
+  S --> M["PII Firewall · Mask input"]
+  C["Text Chat · Question"] --> M
+  P["Node prompts and initial_context"] -->|Session start| I["PII Firewall · Mask static data"]
+  I --> L["LLM · Masked context and question"]
+  M --> L
+  L --> R["PII Firewall · Scan reply and restore allowed values"]
+  R --> T["TTS · Text to speech"]
+  T --> A["Spoken answer"]
+  R --> B["Text Chat · Written answer"]
+  classDef pii fill:#ede9fe,stroke:#7c3aed,color:#4c1d95,stroke-width:2px
+  class I,M,R pii
+```
+
+At session start, the firewall scans global instructions, node prompts and initial values together. Later turns reuse the static content. New messages and changed content are scanned. The same value of the same type receives a consistent token within a session.
+
+## Follow one exchange
+
+Suppose the initial phone number is **0532 123 45 67**. The diagram abbreviates the session token to **[PHONE]**.
+
+```mermaid
+sequenceDiagram
+    participant U as Voice or chat
+    participant F as PII Firewall
+    participant L as LLM
+    U->>F: Can you confirm 0532 123 45 67?
+    F->>L: Can you confirm [PHONE]?
+    L-->>F: Your number is [PHONE].
+    F-->>U: Your number is 0532 123 45 67.
+    Note over F: Delete mappings at session end
+```
+
+The firewall checks streamed output at sentence boundaries. Only name, phone and email tokens issued in this session can be restored in user replies. Other tokens may appear as **[redacted]**. Tools and extraction can resolve additional fields for processing. If masking fails, the request stops before unprotected text reaches the model.
+
+## Verify in the tester and history
+
+1. Speak or type a sample phone number in the workflow tester.
+2. Open the purple PII card to check the masked message, entity types and counts. Check the initialization card for affected fields.
+3. With transcript recording enabled, inspect the same cards in run history. The estimated wait for the first reply includes input masking and buffering until the first safe sentence is ready. This includes time the model spends completing that sentence. Firewall processing time appears separately.
+4. Check deletion status when the session ends. If deletion is unconfirmed, temporary mappings expire automatically.
+
+## Scope
+
+Masking protects text sent to the LLM. Restoring values is possible within the session, so this does not permanently anonymize data. STT, TTS, tools, audio recordings, original transcripts and post-call analysis retain their own data handling policies. Detection can miss personal data. Use synthetic values in tests.

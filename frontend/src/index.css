@@ -5,7 +5,7 @@
 @layer base {
   :root {
     /* Light theme */
-    --background: 220 100% 98%;          /* #F7F9FF */
+    --background: 220 100% 98%;          /* #F5F8FF */
     --foreground: 222 12% 9%;            /* #111318 */
     --surface: 0 0% 100%;                /* #FFFFFF */
     --tint: 222 100% 95%;                /* #E8EFFE */
@@ -34,7 +34,7 @@
 
   .dark {
     /* Dark theme */
-    --background: 225 20% 7%;            /* #111318 */
+    --background: 225 20% 7%;            /* #0E1015 */
     --foreground: 0 0% 100%;
     --surface: 225 16% 13%;              /* #1C1F28 */
     --tint: 225 16% 13%;
@@ -64,7 +64,7 @@
 
 @layer base {
   * { @apply border-border; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; background-color: hsl(var(--background)); }
   body {
     @apply bg-background text-foreground;
     font-family: 'Work Sans', system-ui, -apple-system, sans-serif;

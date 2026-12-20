@@ -1,0 +1,57 @@
+---
+title: "LLM akışında kişisel veri maskeleme"
+description: "Sesli görüşmede ve Text Chat oturumunda hangi verilerin modele gittiğini ve yanıtın nasıl geri açıldığını izleyin."
+---
+
+Model paketinde **Pipeline → LLM → Kişisel veri maskeleme** seçeneğini açın. Varsayılan olarak kapalıdır. Kapalıyken metin doğrudan modele gider. Realtime, Live ve Decision paketleri bu hizmeti kullanmaz.
+
+## Sesli görüşme ve Text Chat
+
+Sesli görüşmede STT önce sesi metne çevirir. Text Chat aynı akışa doğrudan metinle katılır. Mor kutular, maskeleme açıkken devreye giren işlemleri gösterir.
+
+```mermaid
+flowchart TD
+  V["Arayanın sesi"] --> S["STT · Sesten metne"]
+  S --> M["PII Firewall · Girdiyi maskele"]
+  C["Text Chat · Soru"] --> M
+  P["Düğüm talimatları ve initial_context"] -->|Oturum başında| I["PII Firewall · Sabit verileri maskele"]
+  I --> L["LLM · Maskeli bağlam ve soru"]
+  M --> L
+  L --> R["PII Firewall · Yanıtı tara ve izinli değerleri geri aç"]
+  R --> T["TTS · Metinden sese"]
+  T --> A["Arayanın duyduğu yanıt"]
+  R --> B["Text Chat · Yazılı yanıt"]
+  classDef pii fill:#ede9fe,stroke:#7c3aed,color:#4c1d95,stroke-width:2px
+  class I,M,R pii
+```
+
+Oturum başında global talimatlar, düğüm metinleri ve başlangıç değerleri birlikte taranır. Sabit içerik sonraki turlarda yeniden kullanılır. Değişen içerik ve yeni mesajlar taranır. Oturumda aynı türdeki aynı değer için tutarlı bir belirteç kullanılır.
+
+## Bir soru ve yanıtı izleyin
+
+Örneğin başlangıç verisindeki telefon numarası **0532 123 45 67** olsun. Aşağıda gerçek belirteç okunabilirlik için **[PHONE]** olarak kısaltıldı.
+
+```mermaid
+sequenceDiagram
+    participant U as Ses veya sohbet
+    participant F as PII Firewall
+    participant L as LLM
+    U->>F: 0532 123 45 67 numarasını teyit eder misin?
+    F->>L: [PHONE] numarasını teyit eder misin?
+    L-->>F: Kayıtlı numaranız [PHONE].
+    F-->>U: Kayıtlı numaranız 0532 123 45 67.
+    Note over F: Oturum bitince eşleştirmeleri sil
+```
+
+Yanıt parçaları cümle sınırında kontrol edilir. Yalnızca bu oturumun ad, telefon ve e-posta belirteçleri kullanıcıya geri açılabilir. Diğer belirteçlerin yerinde **[redacted]** görebilirsiniz. Araçlar ve veri çıkarımı, işleme göre daha fazla alana erişebilir. Maskeleme hizmeti çalışmazsa korumasız metin modele gönderilmez.
+
+## Test panelinde ve geçmişte doğrulayın
+
+1. Test panelinde örnek bir telefon numarasıyla konuşun veya mesaj yazın.
+2. Mor PII kartını açın. Maskeli mesajı, veri türünü ve sayısını kontrol edin. Başlangıç kartında hangi alanların etkilendiğini inceleyin.
+3. Transkript kaydı açıksa çalıştırma geçmişinde aynı kartları inceleyin. İlk yanıta ek bekleme, giriş maskelemesini ve ilk güvenli cümleye kadar geçen süreyi içerir. Modelin cümleyi tamamlama süresi bu ölçüme dahildir. Firewall işlem süresini ayrıca görebilirsiniz.
+4. Oturum sonunda silme durumunu kontrol edin. Silme onayı alınamazsa geçici eşleştirmeler zaman aşımıyla temizlenir.
+
+## Korumanın kapsamı
+
+Maskeleme LLM'e giden metin için geçerlidir. Geri açılabilir olduğu için kalıcı anonimleştirme sağlamaz. STT, TTS, araçlar, ses kayıtları, asıl transkript ve görüşme sonrası analiz kendi veri saklama kurallarını izler. Otomatik tespit bazı verileri kaçırabilir. Testlerde örnek veri kullanın.
