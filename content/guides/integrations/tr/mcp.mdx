@@ -1,13 +1,13 @@
 ---
 title: "MCP Sunucusu"
-description: "Codex ve ChatGPT Desktop ile Verasist MCP bağlantısı ve web bağlantısının gereksinimleri"
+description: "ChatGPT için OAuth kurulumu, organizasyon izinleri ve API anahtarlı MCP bağlantıları"
 ---
 
 <h2>Overview</h2>
 <p>Verasist exposes an <a href="https://modelcontextprotocol.io/">MCP (Model Context Protocol)</a> server that lets AI assistants like Codex, Claude Code, Claude Desktop, and Cursor access your workspace and documentation. Once connected, an assistant can list your ajanlar, fetch agent definitions, and search Verasist docs on your behalf.</p>
 <h2>Prerequisites</h2>
 <ul>
-<li>A Verasist API key. Generate one at <a href="https://app.verasist.ai/api-keys"><code>/api-keys</code></a>. See <a href="/developer/configurations/api-keys">API Keys</a>.</li>
+<li>ChatGPT web için OAuth etkin bir kurulum, Platform ayarlarından oluşturulan OAuth Client ID / Client Secret ve organizasyon yöneticiliği gerekir. API anahtarlı istemciler için: A Verasist API key. Generate one at <a href="https://app.verasist.ai/api-keys"><code>/api-keys</code></a>. See <a href="/developer/configurations/api-keys">API Keys</a>.</li>
 <li>Your Verasist MCP endpoint:</li>
 </ul>  - Hosted: <code>https://app.verasist.ai/api/v1/mcp/</code>
 <p>The endpoint is also shown in <strong>Platform Settings → MCP Server</strong> inside the Verasist UI.</p>
@@ -35,13 +35,159 @@ http_headers = { "X-API-Key" = "YOUR_API_KEY" }
 codex
 </code></pre>
 <p>Kaydı <code>codex mcp list</code> ve <code>codex mcp get verasist</code> ile kontrol edin. Ardından “Verasist workflow'larımı listele” diyerek gerçek bir araç çağrısını deneyin. Listede görünmesi, bağlantının çalıştığını tek başına kanıtlamaz.</p>
-<h2>ChatGPT Desktop: yerel MCP bağlantısı</h2>
-<p>Yerel MCP destekleyen sürümde <strong>Settings → MCP servers → Add server</strong> yolunu açın; <strong>Streamable HTTP</strong> seçip Verasist adresini girin. Aynı Codex host'unda yukarıdaki TOML ile API anahtarı başlığını ayarlayın. Kaydedip <strong>Restart</strong> seçin; <code>/mcp</code> ile kontrol edin. <a href="https://learn.chatgpt.com/docs/extend/mcp">OpenAI MCP kurulum rehberi</a>.</p>
-<h2>ChatGPT web: özel eklenti bağlantısı</h2>
-<p>Web bağlantısı yerel masaüstü yapılandırmasından ayrıdır. Güncel yol <strong>Plugins → + → Add custom MCP server</strong>; eski arayüzde <strong>Settings → Apps → Create</strong>. Çalışma alanı izinleri geçerlidir. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI bağlantı rehberi</a>.</p>
-<blockquote class="note">Verasist MCP şu anda API anahtarıyla (<code>X-API-Key</code> veya <code>Authorization: Bearer</code>) doğrulama yapar; MCP OAuth yetkilendirme akışı sunmaz. ChatGPT'nin sunucudan çalışan özel bağlantısı bu özel API anahtarını gönderemez. Yalnızca adresi eklemek yeterli değildir; bu yol için OAuth destekleyen bir entegrasyon gerekir. “No authentication” seçimi Verasist araçlarına erişim sağlamaz. <a href="https://developers.openai.com/plugins/build/auth">OpenAI kimlik doğrulama gereksinimleri</a>.</blockquote>
+<h2>ChatGPT web: organizasyona özel OAuth bağlantısı</h2>
+<p>Bağlamak istediğiniz organizasyonda yönetici olmanız ve ChatGPT çalışma alanında özel MCP bağlantısı ekleme izniniz olması gerekir. Sunucu yöneticiniz önce aşağıdaki OAuth kurulumunu tamamlamalıdır. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI bağlantı rehberi</a> güncel arayüz ve hesap gereksinimlerini açıklar.</p>
+<h3>1. ChatGPT'nin yönlendirme adresini alın</h3>
+<p>ChatGPT'de <strong>Plugins → + → Add custom MCP server</strong> bölümünü açın. Bazı arayüzlerde <strong>Settings → Apps → Create</strong> olarak görünür. Sunucu adresi olarak <code>https://&lt;API_DOMAIN&gt;/api/v1/mcp/</code> girin, <strong>OAuth</strong> seçin ve gelişmiş ayarlarda gösterilen callback adresini kopyalayın.</p>
+<h3>2. Verasist Platform ayarlarında bilgileri oluşturun</h3>
+<p>ChatGPT'nin kullanmasını istediğiniz hesapla Verasist'e giriş yapın ve organizasyonu seçin. <strong>Ayarlar → Platform → MCP Sunucusu → ChatGPT OAuth bilgileri</strong> bölümünü açın.</p>
+<p>Gösterilen hesap ve organizasyonu kontrol edin. ChatGPT'nin callback adresini birebir yapıştırıp <strong>OAuth bilgilerini oluştur</strong> düğmesine basın. Varsayılan adres <code>https://chatgpt.com/connector_platform_oauth_redirect</code> şeklindedir; ChatGPT'nin gerçekten gösterdiği adresi kullanın.</p>
+<p>Oluşturulan Client ID ve Secret yalnız bu hesap–organizasyon çiftine aittir. Başka bir hesap, aynı organizasyonun yöneticisi olsa bile bu istemciyle yetki veremez. Organizasyon değiştirmek mevcut bilgileri taşımaz; diğer organizasyonun Platform ayarlarında ayrı bilgiler oluşturun.</p>
+<h3>Hangi bilgi nereden okunur, nereye girilir?</h3>
+<p>Verasist ve ChatGPT'yi iki ayrı tarayıcı sekmesinde açık tutun. Verasist bulut platformunda <a href="https://app.verasist.ai/settings">Ayarlar</a> sayfasını açın, <strong>Platform</strong> sekmesini seçin ve <strong>MCP Sunucusu</strong> bölümüne ilerleyin. Kopyalamadan önce gösterilen hesap ve seçili organizasyonun doğru olduğunu kontrol edin.</p>
+<table>
+<thead><tr><th>Bilgi</th><th>Nereden okunur veya kopyalanır?</th><th>Nereye girilir?</th></tr></thead>
+<tbody>
+<tr><td>MCP sunucu adresi</td><td>Verasist <strong>Platform → MCP Sunucusu</strong> bölümündeki uç nokta alanı. Bulut platformunda: <code>https://app.verasist.ai/api/v1/mcp/</code>. Kendi sunucunuzdaki kurulumda panelde gösterilen dış adresi kullanın.</td><td>ChatGPT özel MCP bağlantı formunda <strong>Connection → Server URL / MCP Server URL</strong> (Sunucu URL'si).</td></tr>
+<tr><td>Redirect URI / callback</td><td>ChatGPT <strong>Gelişmiş OAuth ayarları</strong> bölümünde bu bağlantı için gösterilen yönlendirme adresi.</td><td>Verasist <strong>ChatGPT OAuth bilgileri → ChatGPT yönlendirme adresi</strong> alanı; bilgileri oluşturmadan önce yapıştırın.</td></tr>
+<tr><td>Client ID</td><td>Verasist <strong>ChatGPT OAuth bilgileri → Client ID → Kopyala</strong>. Oluşturduktan sonra aynı hesap ve organizasyonda tekrar okuyabilirsiniz.</td><td>ChatGPT <strong>Gelişmiş OAuth ayarları → OAuth Client ID / Client ID</strong> (OAuth istemci kimliği).</td></tr>
+<tr><td>Client Secret</td><td>Verasist'te oluşturma veya yenilemenin hemen ardından <strong>Secret’ı kopyala</strong>. Maskeli değeri görmek için <strong>Göster</strong> düğmesini kullanabilirsiniz.</td><td>ChatGPT <strong>Gelişmiş OAuth ayarları → OAuth Client Secret / Client Secret</strong> (OAuth istemci sırrı).</td></tr>
+</tbody>
+</table>
+<p>Yönlendirme adresi <strong>ChatGPT'den Verasist'e</strong>; sunucu adresi, Client ID ve Secret ise <strong>Verasist'ten ChatGPT'ye</strong> kopyalanır. Yönlendirme adresi ile MCP sunucu adresi farklı alanlardır. Her iki kimlik bilgisi alanını doldurana kadar ChatGPT formunu açık tutun. Secret'ı yapıştırdıktan sonra Verasist'te <strong>Kaydettim, kapat</strong> düğmesine basın.</p>
+<p>Platform ayarlarını tekrar açtığınızda Client ID okunabilir; eski Secret tekrar gösterilmez. <strong>Secret’ı yenile</strong> düğmesine basıp mevcut bağlantıların erişiminin kesileceğini onaylayın. Yeni Secret'ı ChatGPT'ye girip bağlantıyı yeniden yetkilendirin. ChatGPT kimlik bilgilerini düzenlemeye izin vermiyorsa bağlantıyı ekranda görünen Client ID ve yeni Secret ile yeniden oluşturun. Secret'ı sohbet mesajına veya destek talebine yapıştırmayın.</p>
+<h3>3. ChatGPT'nin gelişmiş OAuth alanlarını doldurun</h3>
+<table>
+<thead>
+<tr>
+<th>Alan</th>
+<th>Değer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sunucu URL'si</td>
+<td>API'nizin dış HTTPS origin adresi + <code>/api/v1/mcp/</code></td>
+</tr>
+<tr>
+<td>Kimlik doğrulama</td>
+<td>OAuth</td>
+</tr>
+<tr>
+<td>Client ID</td>
+<td>Seçili organizasyonun Platform ayarlarında oluşturulan değer</td>
+</tr>
+<tr>
+<td>Client Secret</td>
+<td>Aynı panelde yeni oluşturulan sır</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Secret yalnız oluşturma veya yenileme anında gösterilir.</strong> ChatGPT'ye yapıştırdıktan sonra paneli kapatın. Eski secret tekrar görüntülenemez. API anahtarını veya önceki ortak <code>chatgpt</code> Client ID değerini kullanmayın.</p>
+<p>Scope alanı varsa salt okunur bağlantı için <code>mcp:read offline_access</code>, tüm izin gruplarını istemek için <code>mcp:read mcp:write mcp:communicate offline_access</code> girin.</p>
+<h3>4. Aynı hesapla giriş yapıp onaylayın</h3>
+<p>ChatGPT'de devam edin. Verasist giriş ekranında istemciyi oluşturan aynı hesapla giriş yapın. Onay ekranı yalnız bu istemcinin ait olduğu organizasyonu gösterir. İstenen izinleri inceleyip <strong>Allow access</strong> seçin. İstendiğinde okuma ve bağlantıyı açık tutma varsayılan seçilidir; düzenleme ve iletişim başlatma için kutuları ayrıca seçmeniz gerekir.</p>
+<p>Bağlantıyı tamamlayın, yeni sohbette mevcutsa <code>@</code> ile Verasist'i seçin ve <strong>“Verasist workflow'larımı listele.”</strong> deyin. Sonuçların Platform ayarlarında gösterilen organizasyona ait olduğunu kontrol edin.</p>
+<h3>İzinler, yenileme ve iptal</h3>
+<table>
+<thead>
+<tr>
+<th>İzin</th>
+<th>Erişim</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mcp:read</code></td>
+<td>Workflow, rapor, çağrı kaydı, faturalama ve katalogları görüntüleme. Credential kataloğu gizli değerleri döndürmez.</td>
+</tr>
+<tr>
+<td><code>mcp:write</code></td>
+<td>Workflow, araç, rapor ve takvim olayı oluşturma veya düzenleme.</td>
+</tr>
+<tr>
+<td><code>mcp:communicate</code></td>
+<td>Arama, dışarıya kanal iletişimi ve kampanya başlatma. Ücret doğurabilir.</td>
+</tr>
+<tr>
+<td><code>offline_access</code></td>
+<td>Sohbetler arasında erişimi sürdüren, kullanımda yenilenen refresh token.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ayarlar → Platform → MCP Sunucusu</strong> bölümünde:</p>
+<ul>
+<li><strong>Secret'ı yenile</strong> yeni bir sır oluşturur ve bu istemcinin mevcut bağlantılarının erişimini keser. Yeni sırrı ChatGPT'ye girip yeniden bağlanın. Secret kaybolduysa veya callback değişecekse bu işlemi kullanın.</li>
+<li><strong>OAuth erişimini kaldır</strong> ilgili istemciyi ve bağlantılarını devre dışı bırakır. Başka hesap ve organizasyonların bilgileri etkilenmez.</li>
+<li><strong>Bağlı uygulamalar → Disconnect</strong> yalnız seçilen bağlantının erişimini kaldırır.</li>
+</ul>
+<p>Yenileme ve istemci iptali onay gerektirir. Önceden başlatılmış arama veya kampanya iptal edilmez. Yönetici üyeliği kaldırılırsa sonraki erişimler engellenir. Her yetkilendirme ayrı bağlantı oluşturur; izinleri azaltırken eski bağlantıları da kaldırın.</p>
+<h3>Sunucu yöneticisi için kurulum</h3>
+<p>Backend ve frontend'i birlikte dağıtın, backend bağımlılıklarını ve veritabanı migration'larını uygulayın. API ve arayüz için geçerli sertifikalı dış HTTPS adresleri kullanın.</p>
+<table>
+<thead>
+<tr>
+<th>Backend değişkeni</th>
+<th>Değer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MCP_OAUTH_ISSUER</code></td>
+<td>API'nin dış HTTPS origin adresi; yol içermez</td>
+</tr>
+<tr>
+<td><code>MCP_OAUTH_UI_ORIGIN</code></td>
+<td>Arayüzün dış HTTPS origin adresi; yol içermez</td>
+</tr>
+</tbody>
+</table>
+<p>Arayüzün <code>UI_APP_URL</code> (veya <code>MCP_OAUTH_UI_ORIGIN</code>) ayarını aynı dış arayüz origin adresine ayarlayın. <code>BACKEND_URL</code> aynı backend'e ulaşmalıdır. OAuth yönlendirmeleri ve Origin kontrolleri proxy iç adresini değil yapılandırılmış dış adresi kullanır.</p>
+<p>Repo kökünden özel ortam dosyası üretebilirsiniz:</p>
+<pre><code class="language-bash">python -m api.services.mcp_oauth.register_client \
+  --issuer https://app.example.com \
+  --ui-origin https://app.example.com \
+  --output-dir ~/.config/verasist/mcp-oauth-deployment
+</code></pre>
+<p>Komut özel bir dizinde mode-0600 <code>backend.env</code> oluşturur ve mevcut dizinin üzerine yazmaz. Değerleri backend ortamına ekleyip tüm worker'ları yeniden başlatın. Ortak Client ID/Secret üretmez; her kullanıcı kendi seçili organizasyonunun Platform ayarlarından oluşturur.</p>
+<p>Önceki ortak <code>MCP_OAUTH_CLIENTS</code> bilgileri artık kabul edilmez. Yeni migration eski ortak bağlantıların erişimini kaldırır, geçmiş kayıtlarını korur. ChatGPT bağlantılarını Platform ayarlarından üretilen yeni bilgilerle yeniden oluşturun. Mevcut API anahtarlı MCP istemcileri çalışmaya devam eder.</p>
+<p>Keşif adreslerinin dışarıdan JSON döndürdüğünü kontrol edin. Yalnız <code>/api/v1/</code> yolları backend'e yönlendiriliyorsa Next.js bu keşif yollarını backend'e iletir:</p>
+<pre><code class="language-bash">curl --fail https://app.example.com/.well-known/oauth-protected-resource
+curl --fail https://app.example.com/.well-known/oauth-authorization-server
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Elle girilen OAuth alanı</th>
+<th>Değer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Authorization URL</td>
+<td><code>https://app.example.com/api/v1/mcp-oauth/authorize</code></td>
+</tr>
+<tr>
+<td>Token URL</td>
+<td><code>https://app.example.com/api/v1/mcp-oauth/token</code></td>
+</tr>
+</tbody>
+</table>
+<p>Callback kaydı yalnız <code>chatgpt.com</code> üzerindeki tam HTTPS adreslerini kabul eder: yukarıdaki sabit adres veya ChatGPT'nin gösterdiği <code>/connector/oauth/&lt;callback_id&gt;</code> adresi. Wildcard ve başka alan adları reddedilir. <a href="https://developers.openai.com/plugins/build/auth">OpenAI OAuth gereksinimleri</a>.</p>
+<p>Yetkilendirme kodu iki dakika geçerli ve tek kullanımlıktır. Access token 15 dakika geçerlidir. Refresh token her kullanımda yenilenir, 30 gün yenilenmezse sona erer ve bağlantıyı 90 günden uzun uzatamaz. Kullanılmış refresh token'ın tekrar gönderilmesi ilgili bağlantıyı iptal eder. Secret ve token değerleri veritabanında açık olarak saklanmaz.</p>
+<h3>Sorun giderme</h3>
+<ul>
+<li><strong>OAuth istemci kimliği girin:</strong> ChatGPT gelişmiş OAuth ayarlarına Platform ayarlarında oluşturduğunuz Client ID değerini girin.</li>
+<li><strong>Invalid client:</strong> Aynı hesap–organizasyon çiftinin Client ID ve en son Secret değerini kullanın. Yenilemeden sonra eski sır geçersizdir.</li>
+<li><strong>Farklı hesap veya organizasyon:</strong> İstemciyi oluşturan hesapla giriş yapın. Başka organizasyon veya hesap için orada ayrı bilgiler oluşturun.</li>
+<li><strong>Invalid redirect URI:</strong> ChatGPT'nin gösterdiği callback'i birebir kaydedin. Değiştirmek için Platform ayarlarında yeni adresi girip secret yenilemeyi onaylayın.</li>
+<li><strong>Secret görünmüyor:</strong> Yenileyin; eski değer tekrar okunamaz.</li>
+<li><strong>OAuth ayarları bulunamadı:</strong> İki keşif adresini, backend origin değerlerini ve worker'ların yeniden başlatıldığını kontrol edin.</li>
+<li><strong>Araç için izin yok:</strong> İlgili izin grubunu isteyerek yeniden bağlanıp onaylayın.</li>
+<li><strong>Bağlantı süresi dolmuş veya iptal edilmiş:</strong> Güncel bilgilerle yeniden bağlanın.</li>
+</ul>
 <h2>Asistan hangi işlemleri yapabilir?</h2>
-<p>MCP bağlantısı, Verasist'in kaydettiği araçları sunar; API Reference'taki tüm REST endpoint'lerini otomatik olarak açmaz. Workflow, araç katalogları, kampanya, takvim tetikleyicileri, raporlar, çağrı kayıtlarında arama, faturalama ve doküman arama işlemleri bulunur. <code>list_tools</code> platformdaki araç referanslarını listeler; listedeki her aracı doğrudan çalıştırma yeteneği sağlamaz. Kullanıcı ve organizasyon bağlamını API anahtarı belirler.</p>
+<p>MCP bağlantısı, Verasist'in kaydettiği araçları sunar; API Reference'taki tüm REST endpoint'lerini otomatik olarak açmaz. Workflow, araç katalogları, kampanya, takvim tetikleyicileri, raporlar, çağrı kayıtlarında arama, faturalama ve doküman arama işlemleri bulunur. <code>list_tools</code> platformdaki araç referanslarını listeler; listedeki her aracı doğrudan çalıştırma yeteneği sağlamaz. OAuth bağlantısında onaylanan kullanıcı, organizasyon ve izinler; API anahtarlı bağlantıda anahtarın sahibi ve organizasyonu kullanılır. Workflow içine eklenen harici MCP sunucularının araçları bu uç noktadan otomatik olarak dışarı sunulmaz.</p>
 <h2>Claude Desktop</h2>
 <p>Open Claude Desktop's config file (<code>claude_desktop_config.json</code>) and add the <code>verasist</code> entry under <code>mcpServers</code>:</p>
 <pre><code class="language-json">{
