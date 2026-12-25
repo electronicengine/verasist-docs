@@ -1,0 +1,75 @@
+---
+title: "Android Mobil Uygulama"
+description: "Verasist Mobile APK’sını indirin, SIM’inizi bağlayın ve AI ile otomatik gelen veya giden arama yapın."
+---
+
+Verasist Mobile ile kendiniz görüşebilir, SIM’inize gelen aramaları AI’a otomatik yanıtlatabilir veya seçtiğiniz SIP hattı ya da SIM üzerinden AI araması başlatabilirsiniz.
+
+## Başlamadan önce
+
+Android 10 veya üzeri ARM64 telefonunuz, etkin SIM’iniz, operatör konferans desteğiniz ve görüşme sırasında internet bağlantınız olmalı. Telefonda ve web panelinde aynı Verasist hesabı ve kuruluşunu kullanın. SIM konferansı şu anda Türkiye telefon numaralarını destekler.
+
+AI araması için sesli iş akışınızı yayımlayın. SIM konferansı için ayrıca kuruluşunuzda etkin ve gelen arama iş akışı atanmış bir SIP numarası bulunmalı. **AI erişim hattı**, AI’ı operatör konferansına katmak için aranır. Listelenen uygun SIP hatlarından birini seçebilirsiniz; özel etiket veya izinli test numarası gerekmez.
+
+## APK’yı indirin ve kurun
+
+1. Web panelinde **Telefonlar → Android telefonlar → Android telefon ekle** bölümünü açın.
+2. Telefonunuzdan **Android APK indir** düğmesine basın veya [güncel APK’yı indirin](https://app.verasist.ai/downloads/verasist-mobile.apk).
+3. İnen APK dosyasını açın. Android isterse bu tarayıcıya veya dosya yöneticisine uygulama yükleme izni verip kurulumu tamamlayın.
+4. Verasist Mobile’ı açıp paneldeki hesabınız ve kuruluşunuzla oturum açın.
+
+Güncelleme için yeni APK’yı mevcut uygulamanın üzerine kurun. İndirme düğmesinin yanında sunulan sürüm görünür.
+
+## SIM’inizi bağlayın
+
+1. Uygulamadaki çağrı kurulumunu tamamlayın; istenen telefon, mikrofon ve SIM izinlerini verin. Kurulum ekranı isterse Verasist çağrı hesabını etkinleştirin.
+2. **Hesap → Android AI** bölümünü açın.
+3. **Telefondaki SIM’leri getir** düğmesine basın. İzin eksikse açılan izin ekranında izni verip uygulamaya dönün.
+4. Kullanılacak SIM’i seçin. Android numarayı paylaşmıyorsa SIM numaranızı `+90` ile başlayacak şekilde bir kez girin.
+5. Yayımlanmış iş akışını ve kuruluşunuzun listesinden **AI erişim hattını** seçin.
+6. İstediğiniz gelen/giden AI seçeneklerini etkinleştirip **AI ayarlarını kaydet** düğmesine basın. Android varsayılan telefon rolünü isterse Verasist’i seçip tekrar kaydedin.
+
+Kurulum izinleri bir kez verilir. Otomatik yanıtlamanın etkin olduğu her aramada yeniden onay vermeniz gerekmez. Eşlenen telefon paneldeki Android telefonlar bölümünde görünür.
+
+## Gelen aramaları AI yanıtlasın
+
+**Gelen aramaları AI açsın** anahtarını etkinleştirin ve yanıt koşulunu seçin:
+
+| Seçenek | Davranış |
+| --- | --- |
+| Hemen aç | Gelen arama için otomatik yanıtlama hemen başlar. |
+| Cevaplamazsam aç | 20 saniye beklenir; arayan hâlâ çaldırıyorsa otomatik yanıtlanır. |
+| Belirlediğim süre sonra aç | Seçtiğiniz 5–60 saniye sonunda otomatik yanıtlanır. |
+
+Değişiklikten sonra ayarları kaydedin. Operatörünüzün çalma süresinden uzun bir bekleme seçerseniz arama, AI yanıtlamadan kapanabilir.
+
+Koşul gerçekleşince telefon aramayı açar, AI erişim hattını arar ve konferansı birleştirir. Ek bir onay düğmesine dokunmanız gerekmez. Önce kendiniz açar veya reddederseniz ya da arayan süre dolmadan kapatırsa bekleyen otomasyon iptal edilir. Devam eden başka bir görüşme otomatik devralınmaz.
+
+## AI’a arama yaptırın
+
+**Arama yap → YZ konuşsun** bölümünde yayımlanmış iş akışını seçin ve hedef numarayı ülke koduyla girin.
+
+- **SIP hattı:** Kuruluşunuzun çıkış SIP numarasını seçip **YZ arasın** düğmesine basın. AI doğrudan o hat üzerinden arar.
+- **SIM konferansı:** Telefonunuzdaki SIM’i ve AI erişim hattını seçip **YZ arasın** düğmesine basın. Telefon iki operatör çağrısını birleştirir; karşı tarafta SIM numaranız görünür. İki çağrı ayrı ücretlendirilebilir.
+
+Kendiniz konuşmak için **Kendim konuşacağım** seçeneğini seçin; arama hesabını belirleyip numarayı telefon klavyesinden girin. **Çağrılar** sekmesinde geçmiş görüşmeler görünür. Bu sekmedeki müsaitlik anahtarı kişisel çağrı bağlantınızı gösterir; Android AI davranışı **Hesap → Android AI** altında yönetilir.
+
+## Çağrının sonlanması ve sessizlik yedeği
+
+Android bir katılımcının ayrıldığını bildirdiğinde veya AI oturumu bittiğinde uygulama tüm konferansı sonlandırmayı ister. Kalan SIM görüşmeleri kapanana kadar kontrolü bırakmaz.
+
+Bazı operatör/telefon birleşimlerinde konferanstaki tek kişinin kapattığı bildirilmez. Android AI konferanslarında yedek kontrol, **YZ konuşmasını bitirdikten sonra karşı taraftan 15 saniye ses gelmezse** ek “orada mısınız?” mesajı üretmeden çağrıyı sonlandırır. Karşı taraf konuşmaya başlarsa sayaç iptal edilir. Normal SIP/VoIP görüşmelerinin mevcut sessizlik ayarları korunur.
+
+<Note>
+Bu kontrol, düşünmek için uzun süre sessiz kalan gerçek arayanı da kapatabilir; sessizlik kesin operatör kapanış bilgisi değildir. Telefon AI konferansında mikrofonu sessize almayı ister ve yerel sesi ahizede en düşük seviyeye indirir. Gözetimsiz kullanımdan önce bu davranışları kendi cihazınız ve operatörünüzle doğrulayın.
+</Note>
+
+## Sorun giderme
+
+- **AI erişim hattı görünmüyor:** Numaranın aynı kuruluşta etkin olduğunu ve yayımlanmış gelen arama iş akışı atandığını kontrol edip hat listesini yenileyin.
+- **AI açmadan çalıp kapanıyor:** Kaydedilmiş yanıt koşulunu kontrol edin. “Cevaplamazsam” 20 saniye bekler; hemen yanıt için “Hemen aç”ı veya operatörün çalma süresinden kısa özel bir süreyi seçin.
+- **SIM listesi izin istiyor:** SIM’leri getirme düğmesinden açılan ekranda izni verip uygulamaya dönün.
+- **Telefon panelde görünmüyor:** Hesap ve kuruluşun aynı olduğunu kontrol edin; Android AI kurulumunu tamamlayıp kaydedin ve paneli yenileyin.
+- **Konferans birleşmiyor:** Seçilen SIM’de operatörünüzün bekletme, ikinci çağrı ve konferans birleştirmeyi desteklediğini; görüşmede mobil verinin çalıştığını kontrol edin.
+
+Uygulamayı gözetimsiz kullanmadan önce ikinci bir telefonla gelen/giden aramayı, yerel mikrofonun sessizliğini, kilitli ekranı ve her iki tarafın kapatmasını deneyin.

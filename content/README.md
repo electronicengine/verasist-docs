@@ -85,3 +85,22 @@ python backend/migration/sync_mcp_docs.py --input /tmp/mcp-pages.json --apply --
 
 The publisher preserves page IDs and navigation, backs up content before applying,
 and stops on concurrent content edits. A service rebuild is not needed.
+
+
+Android mobile guide
+--------------------
+
+The Android app guide uses `docs/guides/integrations/telephony/android-mobile.mdx`
+in the main repository (English) and `content/guides/integrations/telephony/tr/android-mobile.mdx`
+(Turkish). The download link points to the current APK served by the application UI.
+Use the scoped publisher for those two pages and their telephone overview links:
+
+```bash
+python backend/migration/sync_android_mobile_docs.py --docs-dir /path/to/verasist/docs --output /tmp/android-pages.json
+python backend/migration/sync_android_mobile_docs.py --input /tmp/android-pages.json
+python backend/migration/sync_android_mobile_docs.py --input /tmp/android-pages.json --apply --backup /private/new-android-guide-backup.json
+```
+
+Preview first. Publication backs up existing content, preserves page IDs and the
+telephone navigation parent, and stops if a concurrent CMS edit is detected.
+Keep `customer-publication.json` aligned with the reviewed bilingual sources.
